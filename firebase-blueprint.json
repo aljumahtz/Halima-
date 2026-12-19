@@ -1,0 +1,423 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A mobile phone, tablet, laptop, wearable, or tech accessory listed in the Aljumahtz marketplace catalog.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Display name of the product."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Detailed marketing description of the product."
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit price in Tanzanian Shillings (TZS)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Smartphones", "Tablets", "Accessories", "Laptops", "Wearables"],
+          "description": "Product category."
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "HTTPS URL for product image."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Average rating from 0 to 5."
+        },
+        "reviews": {
+          "type": "number",
+          "description": "Total number of customer reviews."
+        },
+        "stock": {
+          "type": "number",
+          "description": "Available inventory units."
+        },
+        "warranty": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Warranty information (e.g., 12 Months Official TZ Warranty)."
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Manufacturer brand name."
+        },
+        "specs": {
+          "type": "object",
+          "description": "Key-value map of technical specifications."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when product was last updated."
+        }
+      },
+      "required": ["name", "description", "price", "category", "image", "rating", "reviews", "stock"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer review for a marketplace product.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated author UID."
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Display name of the reviewer."
+        },
+        "rating": {
+          "type": "number",
+          "description": "Star rating between 1 and 5."
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Review text."
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Denormalized product name for admin moderation list."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["userId", "userName", "rating", "comment", "productName", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile stored strictly under the authenticated user's UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Full display name."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "User email address (PII)."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Tanzanian mobile number (PII)."
+        },
+        "defaultRegion": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Preferred Tanzanian delivery region."
+        },
+        "defaultAddress": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Preferred delivery address (PII)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "name", "email", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Private customer order with Tanzanian payment metadata (no raw card/PIN secrets stored).",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Human-readable order ID matching document ID."
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated customer UID."
+        },
+        "userName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Customer name (PII)."
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Customer email (PII)."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Recipient phone number in Tanzania (PII)."
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Tanzanian delivery region or Dar es Salaam zone."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Full delivery street address (PII)."
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["delivery", "pickup"],
+          "description": "Courier delivery or Kariakoo hub pickup."
+        },
+        "deliveryFee": {
+          "type": "number",
+          "description": "Calculated delivery fee in TZS."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Sum of item prices in TZS."
+        },
+        "vatIncluded": {
+          "type": "number",
+          "description": "18% VAT portion included in TZS subtotal."
+        },
+        "total": {
+          "type": "number",
+          "description": "Total amount payable in TZS."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of purchased items (max 50)."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["mpesa", "tigopesa", "airtelmoney", "halopesa", "azampesa", "selcompesa", "bank", "card"],
+          "description": "Tanzanian local payment method or Visa/Mastercard."
+        },
+        "paymentProviderLabel": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Display label of the selected payment provider."
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Transaction / Lipa Namba / EFD-style reference code."
+        },
+        "paymentAccountHint": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Masked phone number or card brand + last 4 digits only."
+        },
+        "bankName": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Optional Tanzanian bank name (e.g., CRDB Bank, NMB Bank)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "paid", "shipped", "delivered"],
+          "description": "Fulfillment lifecycle status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "orderCode",
+        "userId",
+        "userName",
+        "userEmail",
+        "phone",
+        "region",
+        "address",
+        "deliveryMethod",
+        "deliveryFee",
+        "subtotal",
+        "vatIncluded",
+        "total",
+        "items",
+        "paymentMethod",
+        "paymentProviderLabel",
+        "paymentReference",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Non-PII public order tracking summary created atomically with an order.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["delivery", "pickup"]
+        },
+        "paymentProviderLabel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "itemCount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "paid", "shipped", "delivered"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderCode",
+        "userId",
+        "region",
+        "deliveryMethod",
+        "paymentProviderLabel",
+        "paymentReference",
+        "itemCount",
+        "total",
+        "status",
+        "updatedAt"
+      ]
+    },
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Storefront configuration including promo banner, store name, and base Kariakoo delivery fee.",
+      "type": "object",
+      "properties": {
+        "promoBanner": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "isPromoActive": {
+          "type": "boolean"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "storeName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "lipaNumber": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "supportPhone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["promoBanner", "isPromoActive", "deliveryFee", "storeName"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted marker document granting admin privileges to a specific Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        }
+      },
+      "required": ["uid", "role"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable product catalog; writes restricted to admins."
+    },
+    "/products/{productId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Product reviews subcollection; public read, authenticated create, owner/admin delete."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profiles containing PII; owner/admin read & write only."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private customer orders containing delivery & payment reference metadata; owner/admin access only."
+    },
+    "/orderTracking/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-PII status summary for public lookup by exact Order ID; no list access."
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Storefront configuration (e.g., config/store); public read, admin write."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role marker documents; read by owner/admin, no client writes."
+    }
+  }
+}

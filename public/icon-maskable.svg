@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#001633" />
+      <stop offset="48%" stop-color="#002b5c" />
+      <stop offset="82%" stop-color="#00559c" />
+      <stop offset="100%" stop-color="#0080cf" />
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="72%" cy="28%" r="58%">
+      <stop offset="0%" stop-color="#00a8ff" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#001633" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="aGrad" x1="15%" y1="100%" x2="85%" y2="0%">
+      <stop offset="0%" stop-color="#0084ff" />
+      <stop offset="45%" stop-color="#00c6ff" />
+      <stop offset="100%" stop-color="#00ecff" />
+    </linearGradient>
+    <linearGradient id="swooshGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f28c00" />
+      <stop offset="45%" stop-color="#ffc107" />
+      <stop offset="100%" stop-color="#ffe135" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full-bleed background for safe maskable cropping -->
+  <rect width="512" height="512" fill="url(#bgGrad)" />
+  <rect width="512" height="512" fill="url(#bgGlow)" />
+
+  <!-- Emblem scaled inside the central 72% safe zone -->
+  <g transform="translate(256, 256) scale(0.74) translate(-252, -254)">
+    <path
+      d="M174 114 L46 394 L112 394 L174 252 L236 394 L302 394 Z"
+      fill="url(#aGrad)"
+    />
+    <circle cx="174" cy="348" r="30" fill="#00d2ff" />
+    <path
+      d="M242 214 L256 246 C312 192 384 166 458 164 C382 146 304 162 242 214 Z"
+      fill="url(#swooshGrad)"
+    />
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+{
+  "name": "Aljumahtz Mobiles Store",
+  "description": "Tanzania's premier AI-powered mobile and tech marketplace. Expert recommendations for smartphones, tablets, and accessories in Dar es Salaam and beyond.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
