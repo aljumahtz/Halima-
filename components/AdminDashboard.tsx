@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Product, Category, Review, User, Order, SiteConfig } from '../types';
 import { dbService } from '../services/db';
+import { auth } from '../services/firebase';
 import { generateProductCopy } from '../services/geminiService';
 import { notificationService } from '../services/notificationService';
 import {
@@ -34,6 +35,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
   const [azamError, setAzamError] = useState<string | null>(null);
   const [azamPartners, setAzamPartners] = useState<string | null>(null);
   const [isCheckingPartners, setIsCheckingPartners] = useState(false);
+  const [isDownloadingZip, setIsDownloadingZip] = useState(false);
 
   const fetchAllData = async () => {
     setLoadError(null);
@@ -80,6 +82,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
       setAzamError(err?.message || 'Could not query AzamPay partners.');
     } finally {
       setIsCheckingPartners(false);
+    }
+  };
+
+  const handleDownloadZip = async () => {
+    setIsDownloadingZip(true);
+    try {
+      const user = auth.currentUser;
+      if (!user) {
+        throw new Error('Please sign in with the admin Google account first.');
+      }
+      const idToken = await user.getIdToken();
+      const res = await fetch('/api/admin/export-zip', {
+        headers: { Authorization: `Bearer ${idToken}` },
+      });
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({} as { error?: string }));
+        throw new Error(errBody.error || `Download failed (HTTP ${res.status}).`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'aljumahtz-mobiles-store.zip';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      notificationService.notify('ZIP Exported', 'Downloaded aljumahtz-mobiles-store.zip.', 'success');
+    } catch (err: any) {
+      notificationService.notify('Export Failed', err?.message || 'Could not download ZIP archive.', 'warning');
+    } finally {
+      setIsDownloadingZip(false);
     }
   };
 
@@ -240,7 +274,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose,
                 <h2 className="text-2xl font-black text-slate-900 capitalize leading-none">{activeTab}</h2>
                 <p className="text-xs text-slate-400 font-bold mt-1">Aljumahtz Kariakoo Hub • Firestore Console</p>
               </div>
-              <div className="flex items-center space-x-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleDownloadZip}
+                  disabled={isDownloadingZip}
+                  className="bg-slate-900 text-white px-5 py-3 rounded-2xl font-black text-[10px] uppercase tracking-widest shadow hover:bg-slate-800 disabled:opacity-60"
+                >
+                  {isDownloadingZip ? 'Preparing ZIP...' : 'Download ZIP'}
+                </button>
                 {!fromFirestore && (
                   <button
                     onClick={handleSeedCatalog}

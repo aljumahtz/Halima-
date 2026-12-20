@@ -238,7 +238,7 @@ function parseError(error: unknown): { status: number; message: string } {
   return { status: 500, message: 'Unexpected payment gateway error.' };
 }
 
-async function verifyFirebaseCaller(req: express.Request): Promise<VerifiedCaller | null> {
+export async function verifyFirebaseCaller(req: express.Request): Promise<VerifiedCaller | null> {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) return null;
   const idToken = header.slice('Bearer '.length).trim();

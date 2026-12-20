@@ -1,8 +1,9 @@
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
-import { registerAzamPayRoutes } from './server/azampay.ts';
+import { registerAzamPayRoutes, verifyFirebaseCaller } from './server/azampay.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -67,6 +68,27 @@ async function startServer() {
 
   // Mount full AzamPay Tanzania backend (MNO push, Bank OTP, webhooks, reconciliation, admin ledger)
   registerAzamPayRoutes(app);
+
+  // Admin-only project source ZIP download (excludes secrets, node_modules, dist, .data)
+  app.get('/api/admin/export-zip', async (req, res) => {
+    const caller = await verifyFirebaseCaller(req);
+    if (!caller) {
+      res.status(401).json({ error: 'Authentication required.' });
+      return;
+    }
+    if (!caller.isAdmin) {
+      res.status(403).json({ error: 'Admin access required.' });
+      return;
+    }
+    const zipFilename = 'aljumahtz-mobiles-store.zip';
+    const zipPath = path.resolve(__dirname, zipFilename);
+    if (!fs.existsSync(zipPath)) {
+      res.status(404).json({ error: 'Export archive not found. Please regenerate the zip first.' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.download(zipPath, zipFilename);
+  });
 
   app.post('/api/gemini/recommendations', async (req, res) => {
     try {
